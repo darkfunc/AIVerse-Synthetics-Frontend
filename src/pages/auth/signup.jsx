@@ -1,0 +1,59 @@
+import Button from "@/components/Button";
+import Input from "@/components/Input";
+import Link from "next/link";
+import { toast } from "react-toastify";
+import { Nunito } from "next/font/google";
+import { useRouter } from "next/router";
+
+const nunito = Nunito({ subsets: ["cyrillic"] })
+
+const SignUp = () => {
+  const router  = useRouter()
+  const handleSubmission = async(e) => {
+    if (e.currentTarget.checkValidity()) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      if (formData.get("password") !== formData.get("crf_password")) {
+        return toast.error("Passwords aren't matching");
+      }
+      let req_body = {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        password: formData.get("password")
+      };
+     const res = await fetch("/api/signup", { headers: { "Content-Type": "application/json" }, method: "POST", body: JSON.stringify(req_body) })
+     const data = await res.json()
+     if(data.status===201){
+      toast.success(data.response.message)
+      setTimeout(()=>{
+        return router.push('/auth/login')
+      }, 2000)
+     }else if(data.status===409){
+      return toast.warn(data.message)
+     }
+     else{
+      return toast.error(data.error)
+     }
+    } else {
+      return toast.error("something went wrong");
+    }
+  }
+  return (
+    <section className={"w-full h-screen flex flex-col justify-center items-center px-6 py-4 bg-white "+nunito.className}>
+    <div className="w-[90%] sm:w-[80%] md:w-[50%] lg:w-[35%] xl:w-[30%] flex flex-col justify-center items-center space-y-6">
+      <h1 className="text-3xl mb-4 font-bold text-black">Create an Account</h1>
+      <hr className="mt-6 mb-4 bg-black w-[90%]" />
+      <Link href={"/auth/login"} className="text-xs text-black hover:brightness-50 font-semibold">Already have an account?</Link>
+      <form onSubmit={handleSubmission}>
+      <Input label={"Name"} id={"name"} isRequired={true} isPassword={false} type={"text"}/>
+        <Input label={"Email"} id={"email"} isRequired={true} isPassword={false} type={"email"}/>
+        <Input label={"Password"} id={"password"} isRequired={true} isPassword={true} type={"password"}/>
+        <Input label={"Confirm Password"} id={"crf_password"} isRequired={true} isPassword={true} type={"password"}/>
+        <Button value={"Create an Account"} id={"submit-01"} type={"submit"} className={"block mx-auto mt-10"}/>
+      </form>
+    </div>
+  </section>
+  );
+};
+
+export default SignUp;
