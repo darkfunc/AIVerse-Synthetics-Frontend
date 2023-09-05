@@ -9,7 +9,6 @@ const inter = Inter({ subsets: ['latin'] })
 
 export default function Home() {
   const router = useRouter()
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
   const checkLogin = async()=>{
     const token = sessionStorage.getItem("token")
     if(!token){
@@ -18,8 +17,7 @@ export default function Home() {
     const res = await fetch("/api/me", {method:"post", headers:{'Content-Type':'application/json'}, body:JSON.stringify({token})})
     const data = await res.json()
     if(data.status===200){
-       console.log('np')
-       setIsLoggedIn(true)
+       router.push('/dashboard')
     }else{
       sessionStorage.clear()
       setTimeout(() => {
@@ -34,9 +32,7 @@ export default function Home() {
     <main
       className={`flex min-h-screen flex-col items-center justify-center p-6 ${inter.className} bg-black`}
     >
-      {
-        
-      }
+      Hello
     </main>
   )
 }
