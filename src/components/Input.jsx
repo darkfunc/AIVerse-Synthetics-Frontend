@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {MdVisibility, MdVisibilityOff} from "react-icons/md"
 
-const Input = ({label, isPassword, type, placeholder, id, isRequired}) => {
+const Input = ({label, isPassword, type, placeholder, id, isRequired, className}) => {
   const [visible, setVisible] = useState(false)
   const [value, setValue] = useState("")
   return ( 
@@ -17,7 +17,7 @@ const Input = ({label, isPassword, type, placeholder, id, isRequired}) => {
               autoComplete="new-password"
               onInput={(e)=>setValue(e.currentTarget.value)}
               className="border-2 max-w-[350px] min-w-[260px] font-semibold py-1  px-3 relative h-[35px] rounded-md bg-transparent text-black text-sm  focus:outline-1" />
-             {isPassword?<button type="button" className={"relative -top-7 left-[14.3rem] text-black"} onClick={()=>setVisible(!visible)}>{visible?<MdVisibilityOff/>:<MdVisibility/>}</button>:""}
+             {isPassword?<button type="button" className={`relative -top-7 left-[14.3rem] text-black ${className?className:""}`} onClick={()=>setVisible(!visible)}>{visible?<MdVisibilityOff/>:<MdVisibility/>}</button>:""}
            </div>
         </div>
    );

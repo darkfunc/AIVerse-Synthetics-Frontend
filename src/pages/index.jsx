@@ -1,12 +1,11 @@
 import Button from '@/components/Button'
 import Input from '@/components/Input'
-import { Inter } from 'next/font/google'
+import { Inter, Nunito } from 'next/font/google'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 
-const inter = Inter({ subsets: ['latin'] })
-
+const nunito = Nunito({subsets:["cyrillic"]})
 export default function Home() {
   const router = useRouter()
   const checkLogin = async()=>{
@@ -30,7 +29,7 @@ export default function Home() {
   }, [])
   return (
     <main
-      className={`flex min-h-screen flex-col items-center justify-center p-6 ${inter.className} bg-black`}
+      className={`flex min-h-screen flex-col items-center justify-center p-6 ${nunito.className} bg-black`}
     >
       Hello
     </main>

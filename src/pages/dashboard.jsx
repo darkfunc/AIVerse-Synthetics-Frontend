@@ -1,14 +1,28 @@
-import Link from "next/link";
+import Header from "@/components/Header";
+import { Nunito } from "next/font/google";
+import { useRouter } from "next/router";
+import { useEffect } from "react";
+
+const nunito = Nunito({ subsets: ["cyrillic"] });
 
 const Dashboard = () => {
-  return ( 
+  const router = useRouter();
+  const checkLogin = async () => {
+    const token = sessionStorage.getItem("token");
+    if (!token) {
+      return router.push("/auth/login");
+    }
+  };
+  useEffect(() => {
+    checkLogin();
+  }, []);
+  return (
     <>
-    <section className="flex flex-row justify-between container mx-auto">
-      <Link href={"/user/texts"}>Texts</Link>
-      <Link href={"/user/images"}>Images</Link>
-    </section>
+      <div className={`${nunito.className}`}>
+        <Header />
+      </div>
     </>
-   );
-}
- 
+  );
+};
+
 export default Dashboard;
