@@ -48,7 +48,7 @@ const Images = () => {
     return (
       <>
         <div className={`flex flex-row flex-wrap w-full p-10 justify-center items-center lg:space-x-6 ${nunito.className}`}>
-          {images ? (
+          {!images.length<1 ? (
             images.map((image) => (
               <button key={image.id} id={image.id} onClick={(e) => {
                 sessionStorage.setItem("image-id", e.currentTarget.id);

@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaArrowLeft, FaDownload } from "react-icons/fa6";
 import { toast } from "react-toastify";
+import {MdDelete} from "react-icons/md"
 
 const ImagesView = () => {
   const [image, setImage] = useState({});
@@ -37,7 +38,7 @@ const ImagesView = () => {
       const data = await res.json();
       setImage(data.response.data);
     } catch (error) {
-      toast.error(error.message)
+      toast.error(error.message);
     }
   };
 
@@ -45,7 +46,25 @@ const ImagesView = () => {
     checkLogin();
     fetchImageData();
   }, []);
-
+  const deleteImage = async () => {
+    const token = sessionStorage.getItem("token");
+    try {
+      const res = await fetch("/api/images/delete", {
+        method: "post",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, id: image.id }),
+      });
+      const data = await res.json();
+      if (data.status === 200) {
+        toast.success("Image deleted successfully");
+				return router.push('/user/images/')
+      } else {
+        throw new Error("something went wrong");
+      }
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
   const Image = () => {
     return (
       <img
@@ -69,12 +88,13 @@ const ImagesView = () => {
             <button
               className="border-2 text-gray-900 p-2 rounded-lg"
               onClick={() => router.push("/user/images")}
-              title="go back"
+              title="Back"
             >
               <FaArrowLeft />
             </button>
             <h3 className="text-lg font-semibold uppercase">{image.title}</h3>
-            <button
+          <div className="flex flex-row space-x-6">
+					<button
               className="border-2 text-gray-900 p-2 rounded-lg"
               onClick={async () => {
                 try {
@@ -88,13 +108,21 @@ const ImagesView = () => {
                   document.body.appendChild(a);
                   a.click();
                 } catch (error) {
-                  toast.error(error.message)
+                  toast.error(error.message);
                 }
               }}
-              title="download as an image"
+              title="Download"
             >
               <FaDownload />
             </button>
+            <button
+              className="border-2 text-gray-900 p-2 rounded-lg"
+              onClick={deleteImage}
+              title="Delete"
+            >
+              <MdDelete/>
+            </button>
+					</div>
           </div>
           <Image />
         </main>

@@ -20,7 +20,8 @@ export default async function handler(req, res) {
     });
 
     if (!response.ok) {
-      return res.status(400).json({ error: 'Failed to authenticate' });
+      const data = await response.json()
+      return res.status(400).json({ error:  data.message});
     }
 
     const data = await response.json();

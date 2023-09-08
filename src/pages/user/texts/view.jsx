@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FaMoon, FaSun, FaFilePdf, FaArrowLeft } from "react-icons/fa6";
 import { PDFDocument, rgb } from "pdf-lib";
 import { toast } from "react-toastify";
+import {MdDelete} from "react-icons/md"
 
 const TextsView = () => {
   const [content, setContent] = useState({});
@@ -83,6 +84,26 @@ const TextsView = () => {
     }
   };
 
+  const deleteText = async () => {
+    const token = sessionStorage.getItem("token");
+    try {
+      const res = await fetch("/api/texts/delete", {
+        method: "post",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, id: content.id }),
+      });
+      const data = await res.json();
+      if (data.status === 200) {
+        toast.success("Text deleted successfully");
+				return router.push('/user/texts/')
+      } else {
+        throw new Error("something went wrong");
+      }
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   return (
     <>
       <Header />
@@ -92,7 +113,7 @@ const TextsView = () => {
             <button
               className="flex flex-col justify-center items-center border-2 text-gray-900  p-2 rounded-lg"
               onClick={() => router.push('/user/texts')}
-              title="go back"
+              title="Back"
             >
               <FaArrowLeft />
             </button>
@@ -100,17 +121,24 @@ const TextsView = () => {
               <button
                 className="flex flex-col justify-center items-center border-2 text-gray-900  p-2 rounded-lg"
                 onClick={() => setDark(!isDark)}
-                title="switch theme"
+                title="Switch Theme"
               >
                 {isDark ? <FaSun /> : <FaMoon />}
               </button>
               <button
                 className="flex flex-col justify-center items-center border-2 text-gray-900  p-2 rounded-lg"
                 onClick={handlePdfDownload}
-                title="download as a pdf"
+                title="Download"
               >
                 <FaFilePdf />
               </button>
+              <button
+              className="border-2 text-gray-900 p-2 rounded-lg"
+              onClick={deleteText}
+              title="Delete"
+            >
+              <MdDelete/>
+            </button>
             </div>
           </div>
           <div className={`p-4 lg:p-10 ${isDark ? "text-white bg-black" : "text-black bg-white"}`}>

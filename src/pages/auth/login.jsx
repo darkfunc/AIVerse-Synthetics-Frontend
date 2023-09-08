@@ -4,11 +4,38 @@ import Link from "next/link";
 import { Nunito } from "next/font/google";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
+import { useEffect } from "react";
 
 const nunito = Nunito({ subsets: ["cyrillic"] });
 
 const Login = () => {
   const router = useRouter();
+  const checkLogin = async () => {
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+      return
+    }
+
+    try {
+      const res = await fetch('/api/me', {
+        method: 'post',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+
+      const data = await res.json();
+
+      if (data.status === 200) {
+        router.push('/dashboard');
+      } else {
+        sessionStorage.clear();
+        return
+      }
+    } catch (error) {
+      toast.error('An error occurred while checking login.');
+    }
+  };
 
   const handleSubmission = async (e) => {
     if (e.currentTarget.checkValidity()) {
@@ -44,6 +71,10 @@ const Login = () => {
       }
     }
   };
+
+  useEffect(()=>{
+    checkLogin()
+  }, [])
 
   return (
     <section className={"w-full h-screen flex flex-col justify-center items-center px-6 py-4 bg-white " + nunito.className}>
