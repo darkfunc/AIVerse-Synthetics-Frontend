@@ -1,14 +1,19 @@
-import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaMoon, FaSun, FaFilePdf, FaArrowLeft } from "react-icons/fa6";
 import { PDFDocument, rgb } from "pdf-lib";
+import { toast } from "react-toastify";
 
 const TextsView = () => {
   const [content, setContent] = useState({});
   const [isDark, setDark] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    checkLogin();
+    getData();
+  }, []);
 
   const checkLogin = async () => {
     const token = sessionStorage.getItem("token");
@@ -17,28 +22,25 @@ const TextsView = () => {
     }
   };
 
-  async function getData() {
+  const getData = async () => {
     const tk = sessionStorage.getItem("token");
     const idx = sessionStorage.getItem("text-id");
-    console.log(tk, idx);
     const req_body = {
       token: tk,
       id: idx,
     };
-    const res = await fetch("/api/texts/find", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req_body),
-    });
-    const data = await res.json();
-    console.log(data);
-    setContent(data.response.data);
-  }
-
-  useEffect(() => {
-    checkLogin();
-    getData();
-  }, []);
+    try {
+      const res = await fetch("/api/texts/find", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req_body),
+      });
+      const data = await res.json();
+      setContent(data);
+    } catch (error) {
+      toast.error("Error fetching data");
+    }
+  };
 
   const createPdf = async () => {
     const pdf = await PDFDocument.create();
@@ -64,10 +66,27 @@ const TextsView = () => {
     return pdfBytes;
   };
 
+  const handlePdfDownload = async () => {
+    try {
+      const pdf = await createPdf();
+      const blob = new Blob([pdf], { type: 'application/pdf' });
+      const _url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = _url;
+      a.download = content.title + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      toast.success("PDF downloaded successfully");
+    } catch (error) {
+      toast.error("Error while downloading PDF");
+    }
+  };
+
   return (
     <>
       <Header />
-      <div className="flex flex-col justify-center items-center">
+      <div className={`flex flex-col justify-center items-center ${isDark ? "dark-theme" : "light-theme"}`}>
         <main className="p-8 lg:p-20 min-h-[90vh]">
           <div className="flex flex-row justify-between my- w-full my-10">
             <button
@@ -87,17 +106,7 @@ const TextsView = () => {
               </button>
               <button
                 className="flex flex-col justify-center items-center border-2 text-gray-900  p-2 rounded-lg"
-                onClick={async (e) => {
-                  const pdf = await createPdf();
-                  const blob = new Blob([pdf], { type: 'application/pdf' });
-                  const _url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.style.display = "none";
-                  a.href = _url;
-                  a.download = content.title + ".pdf";
-                  document.body.appendChild(a);
-                  return a.click();
-                }}
+                onClick={handlePdfDownload}
                 title="download as a pdf"
               >
                 <FaFilePdf />
@@ -107,7 +116,7 @@ const TextsView = () => {
           <div className={`p-4 lg:p-10 ${isDark ? "text-white bg-black" : "text-black bg-white"}`}>
             <h2 className={"text-center text-2xl font-bold uppercase pb-6"}>{content.title}</h2>
             <textarea
-              className={`w-full h-auto min-w-[300px] text-center min-h-[70vh] lg:min-w-[600px] p-10 resize-none ${isDark ? "text-white bg-black" : "text-black bg-white"}`}
+              className={`w-full h-auto min-w-[300px] text-center min-h-[70vh] lg:min-w-[600px] focus:outline-none p-10 resize-none ${isDark ? "text-white bg-black" : "text-black bg-white"}`}
               readOnly
               value={content.content}
             />

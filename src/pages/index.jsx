@@ -35,7 +35,6 @@ export default function Home() {
         }, 100);
       }
     } catch (error) {
-      console.error('An error occurred while checking login:', error);
       toast.error('An error occurred while checking login.');
     }
   };

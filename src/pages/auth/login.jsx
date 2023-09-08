@@ -40,7 +40,6 @@ const Login = () => {
           toast.error(data.error);
         }
       } catch (error) {
-        console.error(error);
         toast.error("An error occurred while processing the request.");
       }
     }

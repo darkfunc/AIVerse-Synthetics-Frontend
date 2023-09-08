@@ -1,8 +1,8 @@
-import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { FaArrowLeft, FaFileImage } from "react-icons/fa6";
+import { FaArrowLeft, FaDownload } from "react-icons/fa6";
+import { toast } from "react-toastify";
 
 const ImagesView = () => {
   const [image, setImage] = useState({});
@@ -37,7 +37,7 @@ const ImagesView = () => {
       const data = await res.json();
       setImage(data.response.data);
     } catch (error) {
-      console.error(error);
+      toast.error(error.message)
     }
   };
 
@@ -66,14 +66,15 @@ const ImagesView = () => {
       <div className="flex flex-col justify-center items-center">
         <main className="p-8 lg:p-20 min-h-[90vh]">
           <div className="flex flex-row justify-between my- w-full my-10">
-            <Button
+            <button
               className="border-2 text-gray-900 p-2 rounded-lg"
               onClick={() => router.push("/user/images")}
               title="go back"
             >
               <FaArrowLeft />
-            </Button>
-            <Button
+            </button>
+            <h3 className="text-lg font-semibold uppercase">{image.title}</h3>
+            <button
               className="border-2 text-gray-900 p-2 rounded-lg"
               onClick={async () => {
                 try {
@@ -87,13 +88,13 @@ const ImagesView = () => {
                   document.body.appendChild(a);
                   a.click();
                 } catch (error) {
-                  console.error(error);
+                  toast.error(error.message)
                 }
               }}
               title="download as an image"
             >
-              <FaFileImage />
-            </Button>
+              <FaDownload />
+            </button>
           </div>
           <Image />
         </main>

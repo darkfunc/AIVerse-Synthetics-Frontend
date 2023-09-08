@@ -5,7 +5,6 @@ export default async function handler(req, res) {
 
   try {
     const { id, token } = req.body;
-    console.log(id, token);
 
     if (!id) {
       return res.status(400).json({ error: "Invalid request body" });
@@ -22,9 +21,8 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json();
-    return res.status(200).json(data);
+    return res.status(200).json(data.response.data);
   } catch (error) {
-    console.error(error);
     return res.status(500).json({ error: "Internal server error" });
   }
 }
