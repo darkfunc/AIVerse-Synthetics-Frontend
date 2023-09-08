@@ -10,7 +10,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid request body", name, email, password });
     }
 
-    const endpointURL = "http://localhost:8000/auth/signup";
+    const endpointURL = "https://aiversesynthetics.cyclic.cloud/auth/signup";
     const response = await fetch(endpointURL, {
       method: "POST",
       headers: {

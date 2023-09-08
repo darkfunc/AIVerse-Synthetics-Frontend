@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const endpointURL = "http://localhost:8000/api/user/texts";
+    const endpointURL = "https://aiversesynthetics.cyclic.cloud/api/user/texts";
     const token = req.body.token;
 
     const response = await fetch(endpointURL, {

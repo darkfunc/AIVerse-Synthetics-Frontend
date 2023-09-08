@@ -8,7 +8,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid request body" });
     }
 
-    const endpointURL = "http://localhost:8000/api/user/texts/delete";
+    const endpointURL = "https://aiversesynthetics.cyclic.cloud/api/user/texts/delete";
     const response = await fetch(endpointURL, {
       method: "DELETE",
       headers: {

@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const endpointURL = "http://localhost:8000/auth/signin";
+    const endpointURL = "https://aiversesynthetics.cyclic.cloud/auth/signin";
     const { email, password } = req.body;
 
     if (!email || !password) {

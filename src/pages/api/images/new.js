@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     const {token, prompt} = req.body
     if(!token|| !prompt)return res.status(400).json({err:"invalid body form"});
   
-    const endpointURL = "http://localhost:8000/api/user/images/new"
+    const endpointURL = "https://aiversesynthetics.cyclic.cloud/api/user/images/new"
 
     const response = await fetch(endpointURL, {method:"POST" , headers:{"Content-Type":"application/json", "Authorization":token}, body:JSON.stringify({prompt})})
     const data = await response.json()
