@@ -5,3 +5,6 @@
 .spinner-container{
   position: unset !important;
 }
+img{
+  image-rendering: optimizeSpeed !important;
+}
