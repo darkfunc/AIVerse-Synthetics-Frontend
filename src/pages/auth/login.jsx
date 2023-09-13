@@ -69,7 +69,7 @@ const Login = () => {
       <form className="p-10 md:p-20" onSubmit={handleSubmission}>
         <div className="label">
           <h1 className="text-2xl font-semibold">Sign in</h1>
-          <Link href="/auth/login">
+          <Link href="/auth/signup">
             Haven&apos;t created an account yet?{" "}
             <span className="text-blue-500">Sign up. </span>
           </Link>
