@@ -28,7 +28,7 @@ const Header = () => {
       <nav className="flex flex-row justify-between items-center py-6 px-10 z-50">
         <div>
           <Link
-            href={"/dashboard"}
+            href={"/"}
             className={`flex flex-row ${orbriton.className} font-bold text-sm`}
           >
             AIVerseSynthetics
