@@ -2,9 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-.spinner-container{
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-hex: #0f0f0f;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: var(--background-hex);
+}
+
+.label {
+  @apply flex flex-col space-y-2 my-7 text-sm;
+}
+.label input {
+  @apply bg-[#222222] py-2 px-4 w-[300px] max-w-[400px] rounded-lg ring-slate-400 ring-1;
+}
+.label input:focus {
+  @apply outline-none;
+}
+
+.spinner-container {
   position: unset !important;
 }
-img{
+img {
   image-rendering: optimizeSpeed !important;
 }

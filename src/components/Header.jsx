@@ -7,21 +7,21 @@ import { useEffect, useState } from "react";
 import Button from "./Button";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
-import {AiFillSetting, AiOutlineLogout} from "react-icons/ai"
+import { AiFillSetting, AiOutlineLogout } from "react-icons/ai";
 
 const orbriton = Orbitron({ subsets: ["latin"] });
-const nunito = Nunito({subsets:["latin"]})
+const nunito = Nunito({ subsets: ["latin"] });
 
 const Header = () => {
-  const router = useRouter()
+  const router = useRouter();
   const [isMenuOpen, setMenuOpen] = useState(false);
-  const [isOptionsOpen, setOptionsOpen] = useState(false)
+  const [isOptionsOpen, setOptionsOpen] = useState(false);
   useEffect(() => {
-       if(isMenuOpen){
-        document.body.style.overflowY = "hidden"
-       }else{
-        document.body.style.overflowY = "scroll"
-       }
+    if (isMenuOpen) {
+      document.body.style.overflowY = "hidden";
+    } else {
+      document.body.style.overflowY = "scroll";
+    }
   }, [isMenuOpen]);
   return (
     <>
@@ -35,12 +35,15 @@ const Header = () => {
           </Link>
         </div>
         <div className="flex flex-row space-x-4 text-xl font-bold">
-          <FiUser className="cursor-pointer" onClick={()=>setOptionsOpen(!isOptionsOpen)}/>
+          <FiUser
+            className="cursor-pointer"
+            onClick={() => setOptionsOpen(!isOptionsOpen)}
+          />
           {isMenuOpen ? (
             <IoClose
-            className="cursor-pointer"
-            onClick={() => setMenuOpen(!isMenuOpen)}
-          />
+              className="cursor-pointer"
+              onClick={() => setMenuOpen(!isMenuOpen)}
+            />
           ) : (
             <RiMenu3Fill
               className="cursor-pointer"
@@ -49,27 +52,48 @@ const Header = () => {
           )}
         </div>
       </nav>
-      {isOptionsOpen?<>
-        <div className="absolute right-20 lg:right-10 lg:w-40 lg:h-40 w-32 h-32 rounded-md shadow-xl border-2 border-black p-4 flex flex-col justify-center items-center space-y-4 z-50 backdrop-blur-lg bg-[#ffffff8f]">
-          <Link href={"/user/options"} className="flex flex-col justify-center items-center"><AiFillSetting className="text-base mt-1"/>options</Link>
-          <button onClick={()=>{
-            sessionStorage.clear()
-            toast.success("Logging out successfull")
-            router.push("/auth/login")
-          }} className="flex flex-col justify-center items-center"><AiOutlineLogout/>logout</button>
-        </div>
-      </>:<></>}
+      {isOptionsOpen ? (
+        <>
+          <div className="absolute right-20 lg:right-10 lg:w-40 lg:h-40 w-32 h-32 rounded-md shadow-xl border-2 border-black p-4 flex flex-col justify-center items-center space-y-4 z-50 backdrop-blur-lg bg-[#ffffff8f]">
+            <Link
+              href={"/user/options"}
+              className="flex flex-col justify-center items-center"
+            >
+              <AiFillSetting className="text-base mt-1" />
+              options
+            </Link>
+            <button
+              onClick={() => {
+                sessionStorage.clear();
+                toast.success("Logging out successfull");
+                router.push("/auth/login");
+              }}
+              className="flex flex-col justify-center items-center"
+            >
+              <AiOutlineLogout />
+              logout
+            </button>
+          </div>
+        </>
+      ) : (
+        <></>
+      )}
       {isMenuOpen ? (
         <>
-          <div className={`absolute w-full h-[89.5vh] bg-[#2424243f] backdrop-blur-2xl flex flex-col justify-center items-center space-y-8 z-50 ${nunito.className} font-bold`}>
+          <div
+            className={`absolute w-full h-[89.5vh] bg-[#2424243f] backdrop-blur-2xl flex flex-col justify-center items-center space-y-8 z-50 ${nunito.className} font-bold`}
+          >
             <Link href={"/"}>Dashboard</Link>
             <Link href={"/user/images"}>Gallery</Link>
             <Link href={"/user/texts"}>Library</Link>
-            <Button value={"Log Out"} onClick={()=>{
-              sessionStorage.clear()
-              toast.success("Logging out successfull")
-              router.push("/auth/login")
-            }}/>
+            <Button
+              value={"Log Out"}
+              onClick={() => {
+                sessionStorage.clear();
+                toast.success("Logging out successfull");
+                router.push("/auth/login");
+              }}
+            />
           </div>
         </>
       ) : (

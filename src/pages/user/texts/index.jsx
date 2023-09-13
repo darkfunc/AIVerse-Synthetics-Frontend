@@ -1,4 +1,3 @@
-import Button from "@/components/Button";
 import Header from "@/components/Header";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -9,10 +8,24 @@ const Texts = () => {
   const checkLogin = async () => {
     const token = sessionStorage.getItem("token");
     if (!token) {
-      return router.push('/auth/login');
+      return router.push("/auth/login");
+    }
+    try {
+      const res = await fetch("http://localhost:8000/auth/me", {
+        method: "get",
+        headers: { "Content-Type": "application/json", Authorization: token },
+      });
+
+      if (!res.ok) {
+        sessionStorage.clear();
+        return router.push("/auth/login");
+      } else {
+        return;
+      }
+    } catch (err) {
+      return toast.error(err.message);
     }
   };
-
   useEffect(() => {
     checkLogin();
   }, []);
@@ -20,19 +33,23 @@ const Texts = () => {
   const [texts, setTexts] = useState([]);
 
   const getUserTexts = async () => {
-    const tk = sessionStorage.getItem("token");
-    if (!tk) {
-      return router.push('/auth/login');
+    const token = sessionStorage.getItem("token");
+
+    try {
+      const res = await fetch("http://localhost:8000/user/texts/all", {
+        method: "get",
+        headers: { "Content-Type": "application/json", Authorization: token },
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        setTexts(data);
+      } else {
+        return toast.error(data.message);
+      }
+    } catch (err) {
+      return toast.error(err.message);
     }
-
-    const res = await fetch("/api/texts/get", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: tk }),
-    });
-
-    const data = await res.json();
-    setTexts(data.response.data);
   };
 
   useEffect(() => {
@@ -44,18 +61,23 @@ const Texts = () => {
       <div className="flex flex-col lg:flex-row lg:space-x-4 justify-center items-center flex-wrap p-6 lg:p-10">
         {texts.length > 0 ? (
           texts.map((text) => (
-            <article key={text.id} className="z-0 max-w-[500px] border-2 p-6 mt-2 mb-4 mx-4 space-y-4 rounded-lg shadow-lg">
-              <h3 className="text-xl font-bold uppercase">{text.title}</h3>
+            <article
+              key={text.id}
+              className="z-0 max-w-[500px] border-2 p-6 mt-2 mb-4 mx-4 space-y-4 rounded-lg shadow-lg"
+            >
+              <h3 className="text-xl font-bold uppercase">{text.prompt}</h3>
               <p className="text-sm">{text.content.slice(0, 100)}...</p>
               <div className="flex flex-row justify-between">
-                <Button
+                <button
+                  className="bg-white text-xs font-semibold max-w-[130px] rounded-md text-[#0f0f0f] px-3 py-1"
                   id={text.id}
-                  value={"Read more"}
                   onClick={(e) => {
                     sessionStorage.setItem("text-id", e.currentTarget.id);
-                    router.push('/user/texts/view');
+                    router.push("/user/texts/view");
                   }}
-                />
+                >
+                  Read More
+                </button>
                 <p className="text-xs m-3">
                   {new Date(text.createdAt).toLocaleDateString()}
                 </p>
@@ -63,7 +85,9 @@ const Texts = () => {
             </article>
           ))
         ) : (
-          <p className="text-xl font-bold text-center uppercase">Your Library is empty...</p>
+          <p className="text-xl font-bold text-center uppercase">
+            Your Library is empty...
+          </p>
         )}
       </div>
     );

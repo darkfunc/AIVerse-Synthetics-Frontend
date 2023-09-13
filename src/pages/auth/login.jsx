@@ -1,5 +1,3 @@
-import Button from "@/components/Button";
-import Input from "@/components/Input";
 import Link from "next/link";
 import { Nunito } from "next/font/google";
 import { toast } from "react-toastify";
@@ -11,86 +9,99 @@ const nunito = Nunito({ subsets: ["cyrillic"] });
 const Login = () => {
   const router = useRouter();
   const checkLogin = async () => {
-    const token = sessionStorage.getItem('token');
-
+    const token = sessionStorage.getItem("token");
     if (!token) {
-      return
+      return router.push("/auth/login");
     }
-
     try {
-      const res = await fetch('/api/me', {
-        method: 'post',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
+      const res = await fetch("http://localhost:8000/auth/me", {
+        method: "get",
+        headers: { "Content-Type": "application/json", Authorization: token },
       });
 
-      const data = await res.json();
-
-      if (data.status === 200) {
-        router.push('/dashboard');
-      } else {
+      if (!res.ok) {
         sessionStorage.clear();
-        return
+        return router.push("/auth/login");
+      } else {
+        return router.push("/");
       }
-    } catch (error) {
-      toast.error('An error occurred while checking login.');
+    } catch (err) {
+      return toast.error(err.message);
     }
   };
-
   const handleSubmission = async (e) => {
     if (e.currentTarget.checkValidity()) {
       e.preventDefault();
       const formData = new FormData(e.target);
-      const req_body = {
+      const requestBody = {
         email: formData.get("email"),
         password: formData.get("password"),
       };
 
       try {
-        const res = await fetch("/api/login", {
+        const res = await fetch("http://localhost:8000/auth/login", {
           headers: { "Content-Type": "application/json" },
           method: "POST",
-          body: JSON.stringify(req_body),
+          body: JSON.stringify(requestBody),
         });
 
         const data = await res.json();
 
-        if (data.status === 200) {
-          sessionStorage.setItem("token", data.data[0].tk);
-          sessionStorage.setItem("id", data.data[0].userId);
-          sessionStorage.setItem("email", data.data[0].email);
-          toast.success(data.message);
-          setTimeout(() => {
-            router.push("/");
-          }, 2000);
-        } else {
-          toast.error(data.error);
+        if (!res.ok) {
+          return toast.error(data.message);
         }
-      } catch (error) {
-        toast.error("An error occurred while processing the request.");
+        sessionStorage.setItem("token", data.data.token);
+        toast.success(data.message);
+        return router.push("/");
+        console.log(data);
+      } catch (err) {
+        return toast.error(err.message);
       }
     }
   };
 
-  useEffect(()=>{
-    checkLogin()
-  }, [])
+  useEffect(() => {
+    checkLogin();
+  }, []);
 
   return (
-    <section className={"w-full h-screen flex flex-col justify-center items-center px-6 py-4 bg-white " + nunito.className}>
-      <div className="w-[90%] sm:w-[80%] md:w-[50%] lg:w-[35%] xl:w-[30%] flex flex-col justify-center items-center space-y-6">
-        <h1 className="text-3xl mb-4 font-bold text-black">Login</h1>
-        <hr className="mt-6 mb-4 bg-black w-[90%]" />
-        <Link href={"/auth/signup"} className="text-xs text-black hover:brightness-50 font-semibold">
-          Haven&#39;t created an account yet?...
-        </Link>
-        <form onSubmit={handleSubmission}>
-          <Input label={"Email"} id={"email"} isRequired={true} isPassword={false} type={"email"} />
-          <Input label={"Password"} id={"password"} isRequired={true} isPassword={true} type={"password"} />
-          <Button value={"Login"} id={"submit-01"} type={"submit"} className={"block mx-auto"} />
-        </form>
-      </div>
-    </section>
+    <div className="flex flex-col justify-center items-center">
+      <form className="p-10 md:p-20" onSubmit={handleSubmission}>
+        <div className="label">
+          <h1 className="text-2xl font-semibold">Sign in</h1>
+          <Link href="/auth/login">
+            Haven&apos;t created an account yet?{" "}
+            <span className="text-blue-500">Sign up. </span>
+          </Link>
+        </div>
+        <div className="label">
+          <label htmlFor="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <div className="label">
+          <label htmlFor="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <button
+          type="submit"
+          className="max-w-[350px] bg-white w-full py-2 rounded-lg text-black font-semibold"
+        >
+          Sign In
+        </button>
+      </form>
+    </div>
   );
 };
 

@@ -1,9 +1,10 @@
+/* eslint-disable @next/next/no-img-element */
 import Header from "@/components/Header";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaArrowLeft, FaDownload } from "react-icons/fa6";
 import { toast } from "react-toastify";
-import {MdDelete} from "react-icons/md"
+import { MdDelete } from "react-icons/md";
 
 const ImagesView = () => {
   const [image, setImage] = useState({});
@@ -14,31 +15,47 @@ const ImagesView = () => {
     if (!token) {
       return router.push("/auth/login");
     }
-  };
-
-  const fetchImageData = async () => {
-    const tk = sessionStorage.getItem("token");
-    const idx = sessionStorage.getItem("image-id");
-    const req_body = {
-      token: tk,
-      id: idx,
-    };
-
     try {
-      const res = await fetch("/api/images/find", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(req_body),
+      const res = await fetch("http://localhost:8000/auth/me", {
+        method: "get",
+        headers: { "Content-Type": "application/json", Authorization: token },
       });
 
       if (!res.ok) {
-        throw new Error("Failed to fetch image data");
+        sessionStorage.clear();
+        return router.push("/auth/login");
+      } else {
+        return;
       }
+    } catch (err) {
+      return toast.error(err.message);
+    }
+  };
+
+  const fetchImageData = async () => {
+    const token = sessionStorage.getItem("token");
+    const id = sessionStorage.getItem("image-id");
+    const requestBody = {
+      id,
+    };
+
+    try {
+      const res = await fetch("http://localhost:8000/user/images/find", {
+        method: "post",
+        headers: { "Content-Type": "application/json", Authorization: token },
+        body: JSON.stringify(requestBody),
+      });
 
       const data = await res.json();
-      setImage(data.response.data);
-    } catch (error) {
-      toast.error(error.message);
+
+      if (!res.ok) {
+        toast.error(data.message);
+        return router.push("/user/images");
+      }
+      setImage(data);
+    } catch (err) {
+      toast.error(err.message);
+      return router.push("/user/images");
     }
   };
 
@@ -49,27 +66,27 @@ const ImagesView = () => {
   const deleteImage = async () => {
     const token = sessionStorage.getItem("token");
     try {
-      const res = await fetch("/api/images/delete", {
-        method: "post",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, id: image.id }),
+      const res = await fetch("http://localhost:8000/user/images/delete", {
+        method: "delete",
+        headers: { "Content-Type": "application/json", Authorization: token },
+        body: JSON.stringify({ id: image.id }),
       });
       const data = await res.json();
-      if (data.status === 200) {
-        toast.success("Image deleted successfully");
-				return router.push('/user/images/')
+      if (res.ok) {
+        toast.success(data.message);
+        return router.push("/user/images/");
       } else {
-        throw new Error("something went wrong");
+        return toast.error(data.message);
       }
     } catch (err) {
-      toast.error(err.message);
+      return toast.error(err.message);
     }
   };
   const Image = () => {
     return (
       <img
-        src={image.url}
-        alt={image.title}
+        src={image.content}
+        alt={image.prompt}
         className="max-w-[600px] min-w-[317px] h-auto w-full mx-auto shadow-xl shadow-black"
       />
     );
@@ -84,45 +101,45 @@ const ImagesView = () => {
       <Header />
       <div className="flex flex-col justify-center items-center">
         <main className="p-8 lg:p-20 min-h-[90vh]">
-          <div className="flex flex-row justify-between my- w-full my-10">
+          <div className="flex flex-row justify-between my- w-full my-10 text-white">
             <button
-              className="border-2 text-gray-900 p-2 rounded-lg"
+              className="border-2 p-2 rounded-lg"
               onClick={() => router.push("/user/images")}
               title="Back"
             >
               <FaArrowLeft />
             </button>
             <h3 className="text-lg font-semibold uppercase">{image.title}</h3>
-          <div className="flex flex-row space-x-6">
-					<button
-              className="border-2 text-gray-900 p-2 rounded-lg"
-              onClick={async () => {
-                try {
-                  const res = await fetch(image.url);
-                  const blob = await res.blob();
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = `${image.title}.png`;
-                  a.style.display = "none";
-                  document.body.appendChild(a);
-                  a.click();
-                } catch (error) {
-                  toast.error(error.message);
-                }
-              }}
-              title="Download"
-            >
-              <FaDownload />
-            </button>
-            <button
-              className="border-2 text-gray-900 p-2 rounded-lg"
-              onClick={deleteImage}
-              title="Delete"
-            >
-              <MdDelete/>
-            </button>
-					</div>
+            <div className="flex flex-row space-x-6">
+              <button
+                className="border-2 p-2 rounded-lg"
+                onClick={async () => {
+                  try {
+                    const res = await fetch(image.content);
+                    const blob = await res.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `${image.prompt.split(" ").join("-")}.png`;
+                    a.style.display = "none";
+                    document.body.appendChild(a);
+                    return a.click();
+                  } catch (err) {
+                    return toast.error(err.message);
+                  }
+                }}
+                title="Download"
+              >
+                <FaDownload />
+              </button>
+              <button
+                className="border-2 p-2 rounded-lg"
+                onClick={deleteImage}
+                title="Delete"
+              >
+                <MdDelete />
+              </button>
+            </div>
           </div>
           <Image />
         </main>

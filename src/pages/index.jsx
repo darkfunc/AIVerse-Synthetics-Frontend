@@ -1,41 +1,84 @@
-import Button from '@/components/Button';
-import Input from '@/components/Input';
-import { Nunito } from 'next/font/google';
-import { useRouter } from 'next/router';
-import { useEffect } from 'react';
-import { toast } from 'react-toastify';
+import Header from "@/components/Header";
+import { Orbitron } from "next/font/google";
+import Image from "next/image";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { TripleMaze } from "react-spinner-animated";
+import { toast } from "react-toastify";
 
-const nunito = Nunito({ subsets: ['cyrillic'] });
+const orbriton = Orbitron({ subsets: ["latin"] });
 
 export default function Home() {
   const router = useRouter();
+  const [isTextChecked, setTextChecked] = useState(true);
+  const [isImageChecked, setImageChecked] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const checkLogin = async () => {
-    const token = sessionStorage.getItem('token');
-
+    const token = sessionStorage.getItem("token");
     if (!token) {
-      return router.push('/auth/login');
+      return router.push("/auth/login");
     }
-
     try {
-      const res = await fetch('/api/me', {
-        method: 'post',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
+      const res = await fetch("http://localhost:8000/auth/me", {
+        method: "get",
+        headers: { "Content-Type": "application/json", Authorization: token },
       });
 
-      const data = await res.json();
-
-      if (data.status === 200) {
-        router.push('/dashboard');
-      } else {
+      if (!res.ok) {
         sessionStorage.clear();
-        setTimeout(() => {
-          router.push('/auth/login');
-        }, 100);
+        return router.push("/auth/login");
+      } else {
+        return router.push("/");
       }
-    } catch (error) {
-      toast.error('An error occurred while checking login.');
+    } catch (err) {
+      return toast.error(err.message);
+    }
+  };
+
+  const hanldeSubmission = async (e) => {
+    if (e.currentTarget.checkValidity()) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const requestBody = {
+        prompt: formData.get("prompt"),
+      };
+      let endpointUrl;
+      let load;
+
+      if (formData.get("image") == "on") {
+        endpointUrl = "http://localhost:8000/user/images/create";
+        load = toast.loading("Generating your image");
+      } else {
+        endpointUrl = "http://localhost:8000/user/texts/create";
+        load = toast.loading("Generating your essay");
+      }
+
+      setIsLoading(!isLoading);
+      try {
+        const token = sessionStorage.getItem("token");
+        const res = await fetch(endpointUrl, {
+          method: "post",
+          headers: { "Content-Type": "application/json", Authorization: token },
+          body: JSON.stringify(requestBody),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setIsLoading(!isLoading);
+          toast.done(load);
+          console.log(data);
+          if (formData.get("image") == "on") {
+            sessionStorage.setItem("image-id", data.id);
+            return router.push("/user/images/view");
+          } else {
+            sessionStorage.setItem("text-id", data.id);
+            return router.push("/user/texts/view");
+          }
+        }
+      } catch (err) {
+        setIsLoading(!isLoading);
+        return toast.error(err.message);
+      }
     }
   };
 
@@ -44,10 +87,79 @@ export default function Home() {
   }, []);
 
   return (
-    <main
-      className={`flex min-h-screen flex-col items-center justify-center p-6 ${nunito.className} bg-black`}
-    >
-      Hello
+    <main>
+      <Header />
+      <div className="w-full flex flex-col justify-center items-center space-y-6 mx-auto p-10">
+        <h1 className={`${orbriton.className} text-2xl font-bold mb-10`}>
+          Welcome To AiVerseSynthetics
+        </h1>
+        {isLoading ? (
+          <>
+            <TripleMaze bgColor={"#fff"} width={"200px"} height={"200px"} />
+          </>
+        ) : (
+          <form
+            className="flex flex-col lg:flex-row mt-10 justify-center items-center text-center lg:text-left"
+            onSubmit={hanldeSubmission}
+          >
+            <Image
+              src={"/zombie.jpg"}
+              width={300}
+              height={300}
+              alt="zombie"
+              className="mx-10 w-auto h-auto"
+            />
+            <div className="space-y-6">
+              <div className="label">
+                <label htmlFor="name" className='font-semibold capitalize">'>
+                  Prompt
+                </label>
+                <input
+                  type="text"
+                  id="prompt"
+                  name="prompt"
+                  autoComplete="new-password"
+                  className="px-4"
+                  required
+                />
+              </div>
+              <div className="flex flex-col pl-2 font-semibold capitalize">
+                select the type
+                <div className="flex space-x-7 pl-2 font-normal text-sm mx-auto lg:mx-0">
+                  <label htmlFor="text">Text</label>
+                  <input
+                    type="checkbox"
+                    name="text"
+                    checked={isTextChecked}
+                    onChange={() => {
+                      setTextChecked(!isTextChecked);
+                      setImageChecked(!isImageChecked);
+                    }}
+                  />
+                </div>
+                <div className="flex space-x-4 pl-2 font-normal text-sm mx-auto lg:mx-0">
+                  <label htmlFor="image">Image</label>
+                  <input
+                    type="checkbox"
+                    name="image"
+                    checked={isImageChecked}
+                    onChange={() => {
+                      setTextChecked(!isTextChecked);
+                      setImageChecked(!isImageChecked);
+                    }}
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="max-w-[350px] text-sm bg-white w-full py-2 rounded-lg text-black font-semibold"
+              >
+                Generate
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </main>
   );
 }

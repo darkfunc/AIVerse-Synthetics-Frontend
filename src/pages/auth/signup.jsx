@@ -1,107 +1,135 @@
-import Button from "@/components/Button";
-import Input from "@/components/Input";
 import Link from "next/link";
 import { toast } from "react-toastify";
-import { Nunito } from "next/font/google";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
-
-const nunito = Nunito({ subsets: ["cyrillic"] });
 
 const SignUp = () => {
   const router = useRouter();
 
   const checkLogin = async () => {
-    const token = sessionStorage.getItem('token');
-
+    const token = sessionStorage.getItem("token");
     if (!token) {
-      return
+      return;
     }
-
     try {
-      const res = await fetch('/api/me', {
-        method: 'post',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
+      const res = await fetch("http://localhost:8000/auth/me", {
+        method: "get",
+        headers: { "Content-Type": "application/json", Authorization: token },
       });
 
-      const data = await res.json();
-
-      if (data.status === 200) {
-        router.push('/dashboard');
-      } else {
+      if (!res.ok) {
         sessionStorage.clear();
-        return
+        return;
+      } else {
+        return router.push("/");
       }
-    } catch (error) {
-      toast.error('An error occurred while checking login.');
-    }}
+    } catch (err) {
+      return toast.error(err.message);
+    }
+  };
 
   const handleSubmission = async (e) => {
     if (e.currentTarget.checkValidity()) {
       e.preventDefault();
       const formData = new FormData(e.target);
-      
-      if (formData.get("password") !== formData.get("crf_password")) {
-        toast.error("Passwords don't match");
-        return;
+
+      if (formData.get("password").length < 8) {
+        return toast.warn("Password doesn't seem strong!");
       }
 
-      const req_body = {
+      if (formData.get("password") !== formData.get("crf_password")) {
+        return toast.warn("Password doesn't match!");
+      }
+
+      const requestBody = {
         name: formData.get("name"),
         email: formData.get("email"),
         password: formData.get("password"),
       };
 
       try {
-        const res = await fetch("/api/signup", {
+        const res = await fetch("http://localhost:8000/auth/signup", {
           headers: { "Content-Type": "application/json" },
           method: "POST",
-          body: JSON.stringify(req_body),
+          body: JSON.stringify(requestBody),
         });
 
         const data = await res.json();
 
-        if (data.status === 201) {
-          toast.success(data.response.message);
-          setTimeout(() => {
-            router.push('/auth/login');
-          }, 2000);
-        } else if (data.status === 409) {
-          toast.warn(data.message);
+        if (res.ok) {
+          toast.success(data.message);
+          return router.push("/auth/login");
         } else {
-          toast.error(data.error);
+          return toast.error(data.message);
         }
-      } catch (error) {
-        toast.error("An error occurred while processing the request.");
+      } catch (err) {
+        toast.error(err.message);
       }
-    } else {
-      toast.error("Something went wrong");
     }
   };
 
-
-  useEffect(()=>{
-    checkLogin()
-  }, [])
+  useEffect(() => {
+    checkLogin();
+  }, []);
 
   return (
-    <section className={"w-full h-screen flex flex-col justify-center items-center px-6 py-4 bg-white " + nunito.className}>
-      <div className="w-[90%] sm:w-[80%] md:w-[50%] lg:w-[35%] xl:w-[30%] flex flex-col justify-center items-center space-y-6">
-        <h1 className="text-3xl mb-4 font-bold text-black">Create an Account</h1>
-        <hr className="mt-6 mb-4 bg-black w-[90%]" />
-        <Link href={"/auth/login"} className="text-xs text-black hover:brightness-50 font-semibold">
-          Already have an account?
-        </Link>
-        <form onSubmit={handleSubmission}>
-          <Input label={"Name"} id={"name"} isRequired={true} isPassword={false} type={"text"} />
-          <Input label={"Email"} id={"email"} isRequired={true} isPassword={false} type={"email"} />
-          <Input label={"Password"} id={"password"} isRequired={true} isPassword={true} type={"password"} />
-          <Input label={"Confirm Password"} id={"crf_password"} isRequired={true} isPassword={true} type={"password"} />
-          <Button value={"Create an Account"} id={"submit-01"} type={"submit"} className={"block mx-auto mt-10"} />
-        </form>
-      </div>
-    </section>
+    <div className="flex flex-col justify-center items-center">
+      <form className="p-10 md:p-20" onSubmit={handleSubmission}>
+        <div className="label">
+          <h1 className="text-2xl font-semibold">Sign up</h1>
+          <Link href="/auth/login">
+            Already have an account?{" "}
+            <span className="text-blue-500">Sign in. </span>
+          </Link>
+        </div>
+        <div className="label">
+          <label htmlFor="name">Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <div className="label">
+          <label htmlFor="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <div className="label">
+          <label htmlFor="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <div className="label">
+          <label htmlFor="crf_password">Confirm Password</label>
+          <input
+            type="password"
+            id="crf_password"
+            name="crf_password"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <button
+          type="submit"
+          className="max-w-[350px] bg-white w-full py-2 rounded-lg text-black font-semibold"
+        >
+          Sign Up
+        </button>
+      </form>
+    </div>
   );
 };
 
