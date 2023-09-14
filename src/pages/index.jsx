@@ -75,6 +75,12 @@ export default function Home() {
             return router.push("/user/texts/view");
           }
         }
+        else{
+          toast.error("Unable to complete your request")
+          setTimeout(()=>{
+            return router.reload()
+          }, 2000)
+        }
       } catch (err) {
         setIsLoading(!isLoading);
         return toast.error(err.message);
