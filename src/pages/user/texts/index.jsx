@@ -1,4 +1,3 @@
-import Header from "@/components/Header";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -60,9 +59,6 @@ const Texts = () => {
   const TextContainer = () => {
     return (
       <>
-        <Head>
-          <title>Library | AVS</title>
-        </Head>
         <div className="flex flex-col lg:flex-row lg:space-x-4 justify-center items-center flex-wrap p-6 lg:p-10">
           {texts.length > 0 ? (
             texts.map((text) => (
@@ -105,7 +101,9 @@ const Texts = () => {
 
   return (
     <>
-      <Header />
+      <Head>
+        <title>Library | AVS</title>
+      </Head>
       <TextContainer />
     </>
   );

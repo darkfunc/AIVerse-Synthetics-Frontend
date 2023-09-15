@@ -1,4 +1,3 @@
-import Header from "@/components/Header";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -92,7 +91,6 @@ const Update = () => {
       <Head>
         <title>Options | AVS</title>
       </Head>
-      <Header />
       <div className="flex flex-col justify-center items-center">
         <form className="p-10 md:p-20" onSubmit={handleSubmission}>
           <div className="label">

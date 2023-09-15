@@ -1,4 +1,3 @@
-import Header from "@/components/Header";
 import { Orbitron } from "next/font/google";
 import Head from "next/head";
 import Image from "next/image";
@@ -97,7 +96,6 @@ export default function Home() {
         <title>Dashboard | AVS</title>
       </Head>
       <main>
-        <Header />
         <div className="w-full flex flex-col justify-center items-center space-y-6 mx-auto p-10">
           <h1 className={`${orbriton.className} text-2xl font-bold mb-10`}>
             Welcome To AiVerseSynthetics

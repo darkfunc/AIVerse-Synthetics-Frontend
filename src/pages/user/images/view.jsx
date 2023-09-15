@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import Header from "@/components/Header";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaArrowLeft, FaDownload } from "react-icons/fa6";
@@ -104,7 +103,6 @@ const ImagesView = () => {
           {image.prompt ? image.prompt.toUpperCase() : image.prompt} | AVS
         </title>
       </Head>
-      <Header />
       <div className="flex flex-col justify-center items-center">
         <main className="p-8 lg:p-20 min-h-[90vh]">
           <div className="flex flex-row justify-between my- w-full my-10 text-white">

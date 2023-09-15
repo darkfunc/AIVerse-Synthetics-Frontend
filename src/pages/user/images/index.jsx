@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import Header from "@/components/Header";
 import { Nunito } from "next/font/google";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -66,9 +65,6 @@ const Images = () => {
   const ImageContainer = () => {
     return (
       <>
-        <Head>
-          <title>Gallery |AVS</title>
-        </Head>
         <div
           className={`flex flex-row flex-wrap w-full p-10 justify-center items-center lg:space-x-6 ${nunito.className}`}
         >
@@ -120,7 +116,9 @@ const Images = () => {
 
   return (
     <>
-      <Header />
+      <Head>
+        <title>Gallery |AVS</title>
+      </Head>
       <ImageContainer />
     </>
   );

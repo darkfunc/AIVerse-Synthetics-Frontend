@@ -60,7 +60,7 @@ const TextsView = () => {
   const createPdf = async () => {
     const pdf = await PDFDocument.create();
     const page = pdf.addPage();
-    const { width, height } = page.getSize();
+    const { height } = page.getSize();
     const heading_size = 28;
     page.drawText(content.prompt.toUpperCase(), {
       size: heading_size,
@@ -135,7 +135,6 @@ const TextsView = () => {
           {content.prompt ? content.prompt.toUpperCase() : content.prompt} | AVS
         </title>
       </Head>
-      <Header />
       <div
         className={`flex flex-col justify-center items-center ${
           isDark ? "dark-theme" : "light-theme"
