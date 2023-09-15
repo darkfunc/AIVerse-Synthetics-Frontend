@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import { Orbitron } from "next/font/google";
+import Head from "next/head";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -73,12 +74,11 @@ export default function Home() {
             sessionStorage.setItem("text-id", data.id);
             return router.push("/user/texts/view");
           }
-        }
-        else{
-          toast.error("Unable to complete your request")
-          setTimeout(()=>{
-            return router.reload()
-          }, 2000)
+        } else {
+          toast.error("Unable to complete your request");
+          setTimeout(() => {
+            return router.reload();
+          }, 2000);
         }
       } catch (err) {
         setIsLoading(!isLoading);
@@ -92,79 +92,84 @@ export default function Home() {
   }, []);
 
   return (
-    <main>
-      <Header />
-      <div className="w-full flex flex-col justify-center items-center space-y-6 mx-auto p-10">
-        <h1 className={`${orbriton.className} text-2xl font-bold mb-10`}>
-          Welcome To AiVerseSynthetics
-        </h1>
-        {isLoading ? (
-          <>
-            <TripleMaze width={"200px"} height={"200px"} />
-          </>
-        ) : (
-          <form
-            className="flex flex-col lg:flex-row mt-10 justify-center items-center text-center lg:text-left"
-            onSubmit={hanldeSubmission}
-          >
-            <Image
-              src={"/zombie.jpg"}
-              width={300}
-              height={300}
-              alt="zombie"
-              className="mx-10 w-auto h-auto rounded-md"
-            />
-            <div className="space-y-6">
-              <div className="label">
-                <label htmlFor="name" className='font-semibold capitalize">'>
-                  Prompt
-                </label>
-                <input
-                  type="text"
-                  id="prompt"
-                  name="prompt"
-                  autoComplete="new-password"
-                  className="px-4"
-                  required
-                />
-              </div>
-              <div className="flex flex-col pl-2 font-semibold capitalize">
-                select the type
-                <div className="flex space-x-7 pl-2 font-normal text-sm mx-auto lg:mx-0">
-                  <label htmlFor="text">Text</label>
+    <>
+      <Head>
+        <title>Dashboard | AVS</title>
+      </Head>
+      <main>
+        <Header />
+        <div className="w-full flex flex-col justify-center items-center space-y-6 mx-auto p-10">
+          <h1 className={`${orbriton.className} text-2xl font-bold mb-10`}>
+            Welcome To AiVerseSynthetics
+          </h1>
+          {isLoading ? (
+            <>
+              <TripleMaze width={"200px"} height={"200px"} />
+            </>
+          ) : (
+            <form
+              className="flex flex-col lg:flex-row mt-10 justify-center items-center text-center lg:text-left"
+              onSubmit={hanldeSubmission}
+            >
+              <Image
+                src={"/zombie.jpg"}
+                width={300}
+                height={300}
+                alt="zombie"
+                className="mx-10 w-auto h-auto rounded-md"
+              />
+              <div className="space-y-6">
+                <div className="label">
+                  <label htmlFor="name" className='font-semibold capitalize">'>
+                    Prompt
+                  </label>
                   <input
-                    type="checkbox"
-                    name="text"
-                    checked={isTextChecked}
-                    onChange={() => {
-                      setTextChecked(!isTextChecked);
-                      setImageChecked(!isImageChecked);
-                    }}
+                    type="text"
+                    id="prompt"
+                    name="prompt"
+                    autoComplete="new-password"
+                    className="px-4"
+                    required
                   />
                 </div>
-                <div className="flex space-x-4 pl-2 font-normal text-sm mx-auto lg:mx-0">
-                  <label htmlFor="image">Image</label>
-                  <input
-                    type="checkbox"
-                    name="image"
-                    checked={isImageChecked}
-                    onChange={() => {
-                      setTextChecked(!isTextChecked);
-                      setImageChecked(!isImageChecked);
-                    }}
-                  />
+                <div className="flex flex-col pl-2 font-semibold capitalize">
+                  select the type
+                  <div className="flex space-x-7 pl-2 font-normal text-sm mx-auto lg:mx-0">
+                    <label htmlFor="text">Text</label>
+                    <input
+                      type="checkbox"
+                      name="text"
+                      checked={isTextChecked}
+                      onChange={() => {
+                        setTextChecked(!isTextChecked);
+                        setImageChecked(!isImageChecked);
+                      }}
+                    />
+                  </div>
+                  <div className="flex space-x-4 pl-2 font-normal text-sm mx-auto lg:mx-0">
+                    <label htmlFor="image">Image</label>
+                    <input
+                      type="checkbox"
+                      name="image"
+                      checked={isImageChecked}
+                      onChange={() => {
+                        setTextChecked(!isTextChecked);
+                        setImageChecked(!isImageChecked);
+                      }}
+                    />
+                  </div>
                 </div>
+                <button
+                  type="submit"
+                  className="max-w-[350px] text-sm bg-white w-full py-2 rounded-lg text-black font-semibold"
+                >
+                  Generate
+                </button>
               </div>
-              <button
-                type="submit"
-                className="max-w-[350px] text-sm bg-white w-full py-2 rounded-lg text-black font-semibold"
-              >
-                Generate
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </main>
+            </form>
+          )}
+        </div>
+      </main>
+    </>
   );
 }

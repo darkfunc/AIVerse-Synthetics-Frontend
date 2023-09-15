@@ -5,6 +5,7 @@ import { FaMoon, FaSun, FaFilePdf, FaArrowLeft } from "react-icons/fa6";
 import { PDFDocument, rgb } from "pdf-lib";
 import { toast } from "react-toastify";
 import { MdDelete } from "react-icons/md";
+import Head from "next/head";
 
 const TextsView = () => {
   const [content, setContent] = useState({});
@@ -129,6 +130,11 @@ const TextsView = () => {
 
   return (
     <>
+      <Head>
+        <title>
+          {content.prompt ? content.prompt.toUpperCase() : content.prompt} | AVS
+        </title>
+      </Head>
       <Header />
       <div
         className={`flex flex-col justify-center items-center ${

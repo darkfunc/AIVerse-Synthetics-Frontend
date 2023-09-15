@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Header from "@/components/Header";
 import { Nunito } from "next/font/google";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -65,6 +66,9 @@ const Images = () => {
   const ImageContainer = () => {
     return (
       <>
+        <Head>
+          <title>Gallery |AVS</title>
+        </Head>
         <div
           className={`flex flex-row flex-wrap w-full p-10 justify-center items-center lg:space-x-6 ${nunito.className}`}
         >
@@ -85,7 +89,9 @@ const Images = () => {
                   className="mb-4 text-center mt-2 rounded-lg cursor-pointer"
                 >
                   <img
-                    src={`http://localhost:8000/public/${sessionStorage.getItem("user-id")}/${image.content}`}
+                    src={`http://localhost:8000/public/${sessionStorage.getItem(
+                      "user-id"
+                    )}/${image.content}`}
                     alt={image.prompt}
                     key={image.id}
                     title={image.prompt}

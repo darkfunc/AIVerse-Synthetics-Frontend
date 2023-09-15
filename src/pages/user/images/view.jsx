@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FaArrowLeft, FaDownload } from "react-icons/fa6";
 import { toast } from "react-toastify";
 import { MdDelete } from "react-icons/md";
+import Head from "next/head";
 
 const ImagesView = () => {
   const [image, setImage] = useState({});
@@ -98,6 +99,11 @@ const ImagesView = () => {
 
   return (
     <>
+      <Head>
+        <title>
+          {image.prompt ? image.prompt.toUpperCase() : image.prompt} | AVS
+        </title>
+      </Head>
       <Header />
       <div className="flex flex-col justify-center items-center">
         <main className="p-8 lg:p-20 min-h-[90vh]">
