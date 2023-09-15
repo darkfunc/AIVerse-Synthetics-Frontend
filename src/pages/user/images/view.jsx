@@ -109,6 +109,7 @@ const ImagesView = () => {
             >
               <FaArrowLeft />
             </button>
+            <h2 className="text-xl uppercase font-semibold">{image.prompt}</h2>
             <h3 className="text-lg font-semibold uppercase">{image.title}</h3>
             <div className="flex flex-row space-x-6">
               <button

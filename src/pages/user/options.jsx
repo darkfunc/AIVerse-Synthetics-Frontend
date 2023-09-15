@@ -54,6 +54,32 @@ const Update = () => {
     }
   };
 
+  const handleDelete = async(e)=>{
+    if(e.target.checkValidity()){
+      e.preventDefault()
+      const token = sessionStorage.getItem("token")
+    if(!token){
+      toast.error("Session Expired")
+      return router.push("/auth/login")
+    }
+    try{
+      const res = await fetch("http://localhost:8000/auth/delete", {method:"DELETE", headers:{'Content-Type':'application/json', 'Authorization':token}})
+
+      const data = await res.json()
+      if(res.ok){
+        toast.success(data.message)
+        sessionStorage.clear()
+        return router.push("/auth/login")
+      }else{
+        return toast.error(data.message)
+      }
+    }
+    catch(err){
+      return toast.error(err.message)
+    }
+    }
+  }
+
   useEffect(() => {
     checkLogin();
   }, []);
@@ -102,6 +128,15 @@ const Update = () => {
           >
             Update Name
           </button>
+        </form>
+        <span className="flex flex-row justify-between"><hr  className="w-20"/>or<hr className="w-20"/></span>
+        <form className="space-y-6 p-10 md:p-20" onSubmit={handleDelete}>
+          <h2  className="text-2xl font-semibold">Delete Your Account</h2>
+          <div>
+          <input type="checkbox" name="chekbox" required/>
+          <label htmlFor="checkbox" className="text-xs ml-2 text-neutral-500 font-semibold">I confirm to delete my account!</label>
+        </div>
+          <button type="submit" className="w-[160px] h-[40px] border-2 uppercase font-semibold border-red-500 rounded-md text-red-500">Delete</button>
         </form>
       </div>
     </>

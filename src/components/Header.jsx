@@ -8,6 +8,7 @@ import Button from "./Button";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
 import { AiFillSetting, AiOutlineLogout } from "react-icons/ai";
+import Image from "next/image";
 
 const orbriton = Orbitron({ subsets: ["latin"] });
 const nunito = Nunito({ subsets: ["latin"] });
@@ -25,13 +26,14 @@ const Header = () => {
   }, [isMenuOpen]);
   return (
     <>
-      <nav className="flex flex-row justify-between items-center py-6 px-10 z-50">
+      <nav className="flex flex-row justify-between items-center pt-4 pb-6 px-10 z-50">
         <div>
           <Link
             href={"/"}
             className={`flex flex-row ${orbriton.className} font-bold text-sm`}
           >
-            AIVerseSynthetics
+            <Image src={"/avs.png"} width={20} height={20} alt="logo"/>
+            <span className="mt-2">IVerseSynthetics</span>
           </Link>
         </div>
         <div className="flex flex-row space-x-4 text-xl font-bold">
@@ -54,7 +56,7 @@ const Header = () => {
       </nav>
       {isOptionsOpen ? (
         <>
-          <div className="absolute right-20 lg:right-10 lg:w-40 lg:h-40 w-32 h-32 rounded-md shadow-xl border-2 border-black p-4 flex flex-col justify-center items-center space-y-4 z-50 backdrop-blur-lg bg-[#ffffff8f]">
+          <div className=" transition-all absolute right-20 lg:right-10 lg:w-40 lg:h-40 w-32 h-32 rounded-md  border-2 border-black p-4 flex flex-col justify-center items-center space-y-4 z-50 backdrop-blur-lg  shadow-2xl">
             <Link
               href={"/user/options"}
               className="flex flex-col justify-center items-center"
@@ -81,7 +83,7 @@ const Header = () => {
       {isMenuOpen ? (
         <>
           <div
-            className={`absolute w-full h-[89.5vh] bg-[#2424243f] backdrop-blur-2xl flex flex-col justify-center items-center space-y-8 z-50 ${nunito.className} font-bold`}
+            className={`absolute w-1/3 right-0 h-[89.5vh] bg-[#1414142a] shadow-xl backdrop-blur-2xl flex flex-col justify-center items-center space-y-8 z-50 ${nunito.className} font-bold`}
           >
             <Link href={"/"}>Dashboard</Link>
             <Link href={"/user/images"}>Gallery</Link>

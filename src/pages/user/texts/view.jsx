@@ -51,7 +51,6 @@ const TextsView = () => {
         return router.push("/user/texts");
       }
       setContent(data);
-      console.log(data);
     } catch (err) {
       toast.error(err.message);
     }

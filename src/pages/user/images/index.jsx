@@ -8,7 +8,6 @@ import { toast } from "react-toastify";
 const nunito = Nunito({ subsets: ["latin"] });
 
 const Images = () => {
-  const userId = sessionStorage.getItem("user-id");
   const router = useRouter();
 
   const checkLogin = async () => {
@@ -54,7 +53,6 @@ const Images = () => {
         return toast.error(data.message);
       }
       setImages(data);
-      console.log(data);
     } catch (err) {
       return toast.error(err.message);
     }
@@ -87,7 +85,7 @@ const Images = () => {
                   className="mb-4 text-center mt-2 rounded-lg cursor-pointer"
                 >
                   <img
-                    src={`http://localhost:8000/public/${userId}/${image.content}`}
+                    src={`http://localhost:8000/public/${sessionStorage.getItem("user-id")}/${image.content}`}
                     alt={image.prompt}
                     key={image.id}
                     title={image.prompt}

@@ -69,7 +69,7 @@ const Texts = () => {
               <p className="text-sm">{text.content.slice(0, 100)}...</p>
               <div className="flex flex-row justify-between">
                 <button
-                  className="bg-white text-xs font-semibold max-w-[130px] rounded-md text-[#0f0f0f] px-3 py-1"
+                  className="bg-white text-xs uppercase max-w-[130px] rounded-md text-[#0f0f0f] px-3 py-1 font-bold"
                   id={text.id}
                   onClick={(e) => {
                     sessionStorage.setItem("text-id", e.currentTarget.id);

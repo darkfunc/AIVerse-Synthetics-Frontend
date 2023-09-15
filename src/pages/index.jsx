@@ -66,7 +66,6 @@ export default function Home() {
         if (res.ok) {
           setIsLoading(!isLoading);
           toast.done(load);
-          console.log(data);
           if (formData.get("image") == "on") {
             sessionStorage.setItem("image-id", data.id);
             return router.push("/user/images/view");
@@ -101,7 +100,7 @@ export default function Home() {
         </h1>
         {isLoading ? (
           <>
-            <TripleMaze bgColor={"#fff"} width={"200px"} height={"200px"} />
+            <TripleMaze width={"200px"} height={"200px"} />
           </>
         ) : (
           <form
@@ -113,7 +112,7 @@ export default function Home() {
               width={300}
               height={300}
               alt="zombie"
-              className="mx-10 w-auto h-auto"
+              className="mx-10 w-auto h-auto rounded-md"
             />
             <div className="space-y-6">
               <div className="label">
